@@ -428,24 +428,6 @@ Counters that run backwards (a device destroyed and recreated under the same
 name) are reported as idle for one interval rather than as negative rates, and
 a device that appears mid-interval is skipped until it has a full window.
 
-## Tests
-
-```sh
-python3 -m unittest discover -s tests
-```
-
-The source is one module, formatted to PEP 8 (verified with `pycodestyle`,
-zero violations) with a docstring on every class and function.
-
-131 tests covering the rate math against `iostat`'s definitions, formatter
-column-width bounds, the adaptive layout at every width from 5 to 220, filter
-glob semantics, sort-column navigation, and config parsing — including the
-invariant that every sort key highlights exactly one visible header, that every
-arrow press moves it, and that threshold scopes merge per key — plus a couple of
-sanity checks against the real `/proc/diskstats` on the host, plus a set that
-feeds hostile device names (escape sequences, newlines, path traversal) through
-the display and --list paths.
-
 ## License
 
 Copyright (C) 2026  Scott L. Fields
