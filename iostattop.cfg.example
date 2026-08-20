@@ -1,0 +1,94 @@
+# iostattop configuration.
+#
+# Copyright (C) 2026  Scott L. Fields
+# This file is part of iostattop, released under the GNU General Public
+# License version 3 or later. See COPYING, or <https://www.gnu.org/licenses/>.
+#
+# Copy to ~/.config/iostattop.cfg (or $XDG_CONFIG_HOME/iostattop.cfg).
+# Everything here is optional. With no file at all, iostattop behaves exactly
+# as it does with none of these options given on the command line.
+
+
+# ---------------------------------------------------------------------------
+# Startup defaults. Each key matches a command-line option; anything you pass
+# on the command line still wins over what is set here.
+# ---------------------------------------------------------------------------
+[options]
+# interval  = 1              # seconds between refreshes
+# view      = summary        # summary or detailed
+# sort      = total          # name type iops r w total rb wb await rawait wawait aqu
+# reverse   = no             # flip the sort direction
+# type      = disk,part,lvm  # device types to show
+# include   = OSVG-*         # only devices matching this glob
+# exclude   = loop*,sr*      # hide devices matching these globs
+# show-idle = no             # show devices with no I/O
+# color     = yes
+
+
+# ---------------------------------------------------------------------------
+# Colour thresholds.
+#
+#   below warn = green    at/above warn = yellow    at/above crit = red
+#
+# Green means "measured against a limit you set, and under it", so a metric only
+# goes green if you give it thresholds here. Columns you say nothing about keep
+# their default colour. The built-in latency and queue bounds below still warn
+# out of the box, but on their own they never paint anything green.
+#
+# Four metric families, each covering a total and the split columns beside it:
+#
+#   latency     await, r_await, w_await     milliseconds; 20, 20ms, 1.5s
+#   throughput  TOTAL/s, READ/s, WRITE/s    bytes/sec, 1024-based; 100M, 1G
+#   iops        IOPS, r/s, w/s              operations/sec; 5000, 20k
+#   queue       aqu-sz                      plain number
+#
+# Use "off" to switch a threshold off, including one inherited from a broader
+# scope. Both warn/crit and warning/critical are accepted.
+#
+# Scopes are merged per key from broadest to narrowest -- global, then type,
+# then each matching glob in file order -- so a rule that sets only a warning
+# still inherits its critical from above.
+# ---------------------------------------------------------------------------
+
+# GLOBAL: applies to every device.
+# latency and queue start with these values built in; the other two families
+# have no defaults and stay uncoloured until you set them here.
+[thresholds]
+latency.warn = 20
+latency.crit = 100
+queue.warn   = 8
+queue.crit   = 32
+# throughput.warn = 100M
+# throughput.crit = 1G
+# iops.warn = 5000
+# iops.crit = 20000
+
+# BY TYPE: disk, part, lvm, dm, md, loop, zram, rom, other.
+# Worth using when every device of a type is similar hardware. Note that
+# "disk" covers solid-state and mechanical drives alike, so on a machine with
+# both, a limit tight enough for an NVMe will fire constantly on a SATA
+# drive. Where the hardware is mixed, scope by name below instead.
+# [thresholds.type.disk]
+# latency.warn = 10
+# latency.crit = 50
+
+# BY NAME: globs are matched against the display name (OSVG-root) and the
+# kernel name (dm-0), so either spelling works. This is how you give
+# different limits to different hardware.
+
+# An NVMe drive normally answers in well under a millisecond, so the 20ms
+# global warning is far too loose to tell you anything. Tighten it for
+# volumes that live on one.
+# [thresholds.glob.OSVG-*]
+# latency.warn = 5
+# latency.crit = 25
+
+# The opposite case. A file share on a mechanical drive is legitimately
+# slow: head seek time alone can approach the 20ms global warning, so that
+# warning would fire almost continuously and teach you to ignore the colour
+# entirely. Switching the warning off and raising the critical means this
+# volume only turns red when something is actually wrong, rather than every
+# time it is merely doing its job.
+# [thresholds.glob.samba-*]
+# latency.warn = off
+# latency.crit = 500
